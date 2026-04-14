@@ -21,6 +21,18 @@ int main()
                     if ( event->is<sf::Event::Closed>() )
                         window.close();
 
+                    if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>())
+                        {
+                            if (keyPressed->scancode == sf::Keyboard::Scan::Enter)
+                                in_stream.push_back('\n');
+                            if (keyPressed->scancode == sf::Keyboard::Scan::Backspace)
+                                in_stream.pop_back();
+                        }
+                    if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>())
+                        {
+                            if (keyPressed->scancode == sf::Keyboard::Scan::Backspace)
+                                in_stream.pop_back();
+                        }
                     if (const auto* textEntered = event->getIf<sf::Event::TextEntered>())
                         {
                             if (textEntered->unicode < 128)
@@ -34,11 +46,6 @@ int main()
                                     in_stream.push_back(static_cast<char>(textEntered->unicode));
                                 }
 
-                        }
-                    if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>())
-                        {
-                            if (keyPressed->scancode == sf::Keyboard::Scan::Enter)
-                                in_stream.push_back('\n');
                         }
 
                     std::string str_in_stream(in_stream.begin(), in_stream.end());
