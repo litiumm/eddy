@@ -1,35 +1,52 @@
 #include <SFML/Graphics.hpp>
 #include <iostream>
+#include <vector>
+#include <string>
+
+// TODO Implement a textbox
 
 int main()
 {
-	sf::RenderWindow window( sf::VideoMode( { 200, 200 } ), "SFML works!" );
+    sf::RenderWindow window( sf::VideoMode( { 400, 400 } ), "SFML works!" );
 
-    sf::Font font("jetbrains.ttf");
+    sf::Font font("RedHatMono-Regular.ttf");
     sf::Text text(font);
 
-	while ( window.isOpen() )
-	{
-		while ( const std::optional event = window.pollEvent() )
-		{
-			if ( event->is<sf::Event::Closed>() )
-				window.close();
+    std::vector<char> in_stream{};
 
-            if (const auto* textEntered = event->getIf<sf::Event::TextEntered>())
+    while ( window.isOpen() )
+        {
+            while ( const std::optional event = window.pollEvent() )
                 {
-                    if (textEntered->unicode < 128)
+                    if ( event->is<sf::Event::Closed>() )
+                        window.close();
+
+                    if (const auto* textEntered = event->getIf<sf::Event::TextEntered>())
                         {
-                        std::cout << "ASCII character typed: "
-                                  << static_cast<char>(textEntered->unicode)
-                                  << std::endl;
-                        text.setString(static_cast<char>(textEntered->unicode));
+                            if (textEntered->unicode < 128)
+                                {
+                                    const auto bounds = text.getLocalBounds();
+                                    std::cout << "ASCII character typed: "
+                                              << static_cast<char>(textEntered->unicode)
+                                              << "| width :" << bounds.size.x
+                                              << "| height :" << bounds.size.y
+                                              << std::endl;
+                                    in_stream.push_back(static_cast<char>(textEntered->unicode));
+                                }
+
+                        }
+                    if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>())
+                        {
+                            if (keyPressed->scancode == sf::Keyboard::Scan::Enter)
+                                in_stream.push_back('\n');
                         }
 
+                    std::string str_in_stream(in_stream.begin(), in_stream.end());
+                    text.setString(str_in_stream);
                 }
-		}
 
-		window.clear();
-        window.draw(text);
-		window.display();
-	}
+            window.clear();
+            window.draw(text);
+            window.display();
+        }
 }
